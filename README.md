@@ -21,50 +21,43 @@ DSH 插件：**Remotion 动画模版库收集工作台**。在 DSH 内跑通一�
 
 ## 安装（开发态 link 安装）
 
+在本仓库根目录运行：
+
 ```bash
-dsh plugin --profile desktop add link:/Users/temptrip/learn/video/ds-remotion-dashboard
+dsh plugin --profile desktop add "link:$(pwd -P)"
 ```
 
 安装后重启 DSH Desktop，左侧栏出现「Remotion 模版库」入口。
 
 ## 配置
 
-在 `~/.dsh/profiles/desktop/cordis.patch.yml` 里可覆盖默认配置：
+在 `~/.dsh/profiles/desktop/cordis.patch.yml` 里可覆盖默认配置。下面的目录是示例，请换成自己机器上的实际路径。
 
 ```yaml
 - id: ds-remotion-dashboard
   name: 'ds-remotion-dashboard'
   config:
-    dataDir: '/Users/temptrip/.dsh/ds-remotion-dashboard'
-    templateDir: '/Users/temptrip/learn/video/ai-remotion-template'
-    remotionDir: '/Users/temptrip/learn/video/remotion-demo'
+    dataDir: '/path/to/dashboard-data'
+    templateDir: '/path/to/ai-remotion-template'
+    remotionDir: '/path/to/remotion-demo'
     frameIntervalSec: 1.5
     maxFrames: 6
-    cookiesFromBrowser: 'chrome'   # 下载视频时从哪个浏览器读 cookies（chrome/safari/edge/none）
-    youtubeApiKey: ''      # 可选：YouTube Data API v3
-    # —— DirectLlm（直连模型 API，用于兜底解析/AI 代码生成/校准）——
-    llmModel: 'kimi-k3'            # 兜底模型（默认 kimi-k3）
-    llmBaseURL: 'http://ada-cli-golang.ctripcorp.com'  # 模型 API baseURL（默认公司代理）
-    llmApiKey: ''                  # 留空则从 ~/.dsh/.credentials.yaml 读 KIRO_CLAUDE_API_KEY
-    # —— 强制 DSH 标准调用的模型（可选，默认跟随 DSH 模型选择器）——
-    # provider: 'kiro-claude'
-    # model: 'kimi-k3'
+    cookiesFromBrowser: 'chrome'
+    youtubeApiKey: '' # 可选：YouTube Data API v3
+    # provider: 'YOUR_DSH_PROVIDER'
+    # model: 'YOUR_DSH_MODEL'
 ```
 
 ## 模型怎么换
 
-插件的模型分两层：
+解析和确认优先使用 DSH 模型选择器选中的模型。切换默认模型可直接在 DSH Desktop 操作。
 
-**1. 解析/确认的首选通道** → 跟随 **DSH 模型选择器**（聊天输入框旁或设置里切换）。
-选了哪个就用哪个；选视觉模型（如 kimi-k3）解析效果最好。若所选模型不可用（如余额不足），会自动切到 DirectLlm 兜底。
-
-**2. DirectLlm（兜底解析 + AI 代码生成 + 校准）** → 上面的 `llmModel/llmBaseURL/llmApiKey` 配置。
-默认固定走 kimi-k3 + 公司代理（稳定、支持视觉）。要换就改这三个配置项，比如换 deepseek 视觉模型：
+直连模型用于兜底解析、AI 代码生成和校准。要在自己的环境中使用直连，请按服务商文档替换以下三个值，并加到上面同一个 `config:` 下。示例域名不能直接使用，真实密钥只保存在本机，不要提交到仓库。
 
 ```yaml
-    llmModel: 'deepseek-vl2'
-    llmBaseURL: 'https://api.deepseek.com'
-    llmApiKey: 'sk-...'
+    llmModel: 'YOUR_MODEL_ID'
+    llmBaseURL: 'https://api.example.com/v1'
+    llmApiKey: 'YOUR_API_KEY'
 ```
 
 改完配置后**重启 DSH Desktop** 生效。
@@ -85,7 +78,7 @@ dsh plugin --profile desktop add link:/Users/temptrip/learn/video/ds-remotion-da
 └── README.md
 ```
 
-并 `git commit --no-verify` 到 `templateDir` 仓库（本地邮箱 `hanxiao_do@126.com`）。
+生成成功后，插件会在 `templateDir` 对应的 Git 仓库创建本地提交。使用前请确认目标仓库和提交身份。
 
 ## 架构
 
